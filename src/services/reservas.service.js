@@ -12,6 +12,7 @@ const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
 const FORMATO_DATA_HORA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 // ─────────────────────────────────────────────
 // Consultas
@@ -23,6 +24,16 @@ function listarReservas() {
     .ler()
     .reservas.slice()
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
+// Lista as reservas de uma sala num dia (AAAA-MM-DD), por horário de início.
+// Regra: ver docs/especificacao.md, Parte B, critérios 1 a 3.
+function listarAgendaDaSala({ salaId, data }) {
+  if (!FORMATO_DATA.test(data || '')) {
+    throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+  }
+  const sala = buscarSala(salaId); // lança 404 se a sala não existe
+  return listarReservas().filter((r) => r.salaId === sala.id && r.inicio.startsWith(data));
 }
 
 // ─────────────────────────────────────────────
@@ -55,7 +66,7 @@ function validarConflito({ sala, inicio, fim, reservas }) {
     .sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
   if (!ocupada) return;
   throw new ErroConflito(
-    `A ${sala.nome} já está reservada das ${ocupada.inicio.slice(11, 16)} às ${ocupada.fim.slice(11, 16)}. Escolha outro horário.`
+    `A ${sala.nome} já está reservada das ${ocupada.inicio.slice(11, 16)} às ${ocupada.fim.slice(11, 16)}. Escolha outro horário ou outra sala.`
   );
 }
 
@@ -82,4 +93,4 @@ function criarReserva(dados) {
   return reserva;
 }
 
-module.exports = { criarReserva, listarReservas };
+module.exports = { criarReserva, listarAgendaDaSala, listarReservas };
