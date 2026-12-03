@@ -16,6 +16,6 @@ Status: `a fazer` → `em andamento` → `concluída`. Cada dono atualiza a pró
 | 6 | Testar Parte A + evidências antes/depois com vídeo (`evidencias/parte-a/`) | qa | 4 | concluída |
 | 7 | Testar Parte B + evidências antes/depois com vídeo (`evidencias/parte-b/`) | qa | 5 | concluída |
 | 8 | Revisar interface das Partes A e B | ux | 4, 5 | concluída |
-| 9 | Conferir a branch e abrir o PR | dev-github | 6, 7, 8 | em andamento |
+| 9 | Conferir a branch e abrir o PR | dev-github | 6, 7, 8 | concluída |
 
 Pronto = "Definição de pronto" de `.claude/rules/geral.md`.
