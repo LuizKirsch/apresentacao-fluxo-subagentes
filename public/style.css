@@ -88,3 +88,9 @@ table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); }
 th { color: var(--suave); font-weight: 500; }
 td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
+
+/* Agenda do dia */
+.faixas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.faixas .ocupado { border-left: 3px solid var(--erro); padding-left: 0.5rem; }
+.faixas .livre { border-left: 3px solid var(--ok); padding-left: 0.5rem; color: var(--ok); }
+.faixas .suave { color: var(--suave); }
