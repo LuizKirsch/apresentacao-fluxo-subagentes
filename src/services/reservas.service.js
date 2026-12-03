@@ -7,7 +7,7 @@
 // Hoje o sistema NÃO impede duas reservas no mesmo horário — esse é o "bug" que o pedido resolve.
 
 const store = require('../store');
-const { ErroValidacao } = require('../erros');
+const { ErroConflito, ErroValidacao } = require('../erros');
 const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
@@ -48,8 +48,7 @@ function consultarAgendaDoDia(salaId, data) {
 // Criação e validações
 // ─────────────────────────────────────────────
 
-// Valida os campos básicos de uma nova reserva.
-// Não verifica conflito com outras reservas (ainda).
+// Valida os campos básicos de uma nova reserva (sem olhar outras reservas).
 function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   if (!salaId) throw new ErroValidacao('Informe a sala.');
   if (!titulo || !titulo.trim()) throw new ErroValidacao('Informe o título da reunião.');
@@ -66,10 +65,27 @@ function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   }
 }
 
+// Lança 409 se a sala já tiver reserva que se sobrepõe ao horário pedido.
+// Regra: ver docs/especificacao.md, Parte A. Encostar (fim = início) não conflita (D1);
+// com mais de um conflito, cita o que começa primeiro (D4), por isso a lista vem ordenada.
+function validarConflito({ inicio, fim }, sala) {
+  const conflito = listarReservasDaSalaNoDia(sala.id, inicio.slice(0, 10)).find(
+    (existente) => inicio < existente.fim && fim > existente.inicio
+  );
+  if (!conflito) return;
+
+  const data = conflito.inicio.slice(0, 10).split('-').reverse().join('/');
+  throw new ErroConflito(
+    `O horário das ${conflito.inicio.slice(11)} às ${conflito.fim.slice(11)} em ${data} ` +
+      `já está reservado em ${sala.nome}. Escolha outro horário livre na agenda do dia abaixo.`
+  );
+}
+
 // Cria uma reserva e devolve o registro salvo.
 function criarReserva(dados) {
   validarDadosBasicos(dados);
   const sala = buscarSala(dados.salaId); // lança 404 se a sala não existe
+  validarConflito(dados, sala);
 
   const db = store.ler();
   const proximoId = db.reservas.reduce((max, r) => Math.max(max, r.id), 0) + 1;
