@@ -25,6 +25,42 @@ function listarReservas() {
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
 
+// Expediente usado para calcular os horários livres (decisão provisória da especificação, dúvida 1).
+const INICIO_EXPEDIENTE = '08:00';
+const FIM_EXPEDIENTE = '18:00';
+const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+function dataDeHoje() {
+  const agora = new Date();
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  return `${agora.getFullYear()}-${mes}-${dia}`;
+}
+
+// Faixas do expediente que não estão cobertas por nenhuma reserva (já ordenadas por início).
+function calcularFaixasLivres(data, reservas) {
+  const livres = [];
+  let cursor = `${data}T${INICIO_EXPEDIENTE}`;
+  const limite = `${data}T${FIM_EXPEDIENTE}`;
+  for (const reserva of reservas) {
+    if (reserva.inicio > cursor) livres.push({ inicio: cursor, fim: reserva.inicio < limite ? reserva.inicio : limite });
+    if (reserva.fim > cursor) cursor = reserva.fim;
+  }
+  if (cursor < limite) livres.push({ inicio: cursor, fim: limite });
+  return livres;
+}
+
+// Devolve a agenda da sala no dia (sem data = hoje): reservas ordenadas e faixas livres.
+function listarAgendaDaSala(salaId, data) {
+  const dia = data || dataDeHoje();
+  if (!FORMATO_DATA.test(dia)) throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+  const sala = buscarSala(salaId); // lança 404 se a sala não existe
+  const reservas = listarReservas()
+    .filter((r) => r.salaId === sala.id && r.inicio.slice(0, 10) === dia)
+    .map(({ id, titulo, responsavel, inicio, fim }) => ({ id, titulo, responsavel, inicio, fim }));
+  return { salaId: sala.id, data: dia, reservas, livres: calcularFaixasLivres(dia, reservas) };
+}
+
 // ─────────────────────────────────────────────
 // Criação e validações
 // ─────────────────────────────────────────────
@@ -82,4 +118,4 @@ function criarReserva(dados) {
   return reserva;
 }
 
-module.exports = { criarReserva, listarReservas };
+module.exports = { criarReserva, listarAgendaDaSala, listarReservas };
