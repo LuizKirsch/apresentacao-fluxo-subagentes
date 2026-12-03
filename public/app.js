@@ -7,6 +7,10 @@ const elSelectSala = document.querySelector('select[name="salaId"]');
 const elReservas = document.getElementById('reservas');
 const elForm = document.getElementById('form-reserva');
 const elMensagem = document.getElementById('mensagem');
+const elAgenda = document.getElementById('agenda-dia');
+const elAgendaStatus = document.getElementById('agenda-status');
+const elAgendaSala = document.getElementById('agenda-sala');
+const elAgendaData = document.getElementById('agenda-data');
 
 let salas = [];
 
@@ -66,9 +70,43 @@ function renderizarReservas(reservas) {
     .join('');
 }
 
+// Desenha a agenda recebida; texto de estado vai em #agenda-status.
+function renderizarAgenda(agenda) {
+  elAgendaStatus.className = '';
+  elAgendaStatus.textContent = agenda.length === 0
+    ? 'Nenhuma reserva neste dia — a sala está livre o dia todo.'
+    : '';
+  elAgenda.innerHTML = agenda
+    .map((r) => `<li class="horario-ocupado">${r.inicio.slice(11)}–${r.fim.slice(11)} · ${escapar(r.titulo)} · ${escapar(r.responsavel)}</li>`)
+    .join('');
+}
+
+// Busca a agenda da sala e data escolhidas.
+async function carregarAgenda() {
+  elAgenda.innerHTML = '';
+  elAgendaStatus.className = '';
+  if (!elAgendaData.value) {
+    elAgendaStatus.textContent = 'Escolha uma data para ver a agenda.';
+    return;
+  }
+  elAgendaStatus.textContent = 'Carregando agenda...';
+  try {
+    renderizarAgenda(await api(`/api/salas/${elAgendaSala.value}/agenda?data=${elAgendaData.value}`));
+  } catch (erro) {
+    elAgendaStatus.textContent = 'Não foi possível carregar a agenda. Tente de novo em instantes.';
+    elAgendaStatus.className = 'erro';
+  }
+}
+
+elAgendaSala.addEventListener('change', carregarAgenda);
+elAgendaData.addEventListener('change', carregarAgenda);
+
 async function carregar() {
   salas = await api('/api/salas');
   renderizarSalas();
+  elAgendaSala.innerHTML = elSelectSala.innerHTML;
+  elAgendaData.value = new Date().toLocaleDateString('sv-SE');
+  carregarAgenda();
   renderizarReservas(await api('/api/reservas'));
 }
 
@@ -93,6 +131,7 @@ elForm.addEventListener('submit', async (evento) => {
     elMensagem.className = 'ok';
     elForm.reset();
     renderizarReservas(await api('/api/reservas'));
+    carregarAgenda();
   } catch (erro) {
     elMensagem.textContent = erro.message;
     elMensagem.className = 'erro';

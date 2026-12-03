@@ -19,6 +19,21 @@
       <div id="salas" class="grade-salas"></div>
     </section>
 
+    <!-- Agenda do dia por sala -->
+    <section>
+      <h2>Agenda do dia</h2>
+      <div class="linha">
+        <label>Sala
+          <select id="agenda-sala"></select>
+        </label>
+        <label>Data
+          <input type="date" id="agenda-data" />
+        </label>
+      </div>
+      <p id="agenda-status" role="status"></p>
+      <ol id="agenda-dia" class="agenda"></ol>
+    </section>
+
     <!-- Formulário de nova reserva -->
     <section>
       <h2>Nova reserva</h2>
@@ -51,12 +66,14 @@
     <!-- Lista de reservas -->
     <section>
       <h2>Reservas</h2>
+      <div class="tabela-rolavel">
       <table>
         <thead>
           <tr><th>Sala</th><th>Título</th><th>Responsável</th><th>Data</th><th>Horário</th></tr>
         </thead>
         <tbody id="reservas"></tbody>
       </table>
+      </div>
     </section>
   </main>
 

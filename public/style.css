@@ -88,3 +88,9 @@ table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); }
 th { color: var(--suave); font-weight: 500; }
 td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
+
+.agenda { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.horario-ocupado { border-left: 4px solid var(--erro); padding: 0.4rem 0.75rem; background: var(--fundo); }
+.tabela-rolavel { overflow-x: auto; }
+@media (max-width: 480px) { .linha { grid-template-columns: 1fr; } }
+#agenda-status.erro { color: var(--erro); }
