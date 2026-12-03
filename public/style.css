@@ -88,3 +88,10 @@ table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); }
 th { color: var(--suave); font-weight: 500; }
 td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
+
+/* Agenda do dia da sala (Parte B) — horário ocupado é informação, não erro: usa --destaque. */
+.agenda-do-dia { border-top: 1px solid var(--borda); padding-top: 0.75rem; }
+.agenda-do-dia h3 { margin: 0 0 0.5rem; font-size: 1rem; overflow-wrap: anywhere; }
+.agenda-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.horario-ocupado { border-left: 3px solid var(--destaque); padding: 0.3rem 0.6rem; overflow-wrap: anywhere; }
+.agenda-do-dia .vazio { color: var(--suave); margin: 0; }
