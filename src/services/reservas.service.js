@@ -7,7 +7,7 @@
 // Hoje o sistema NÃO impede duas reservas no mesmo horário — esse é o "bug" que o pedido resolve.
 
 const store = require('../store');
-const { ErroValidacao } = require('../erros');
+const { ErroConflito, ErroValidacao } = require('../erros');
 const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
@@ -30,7 +30,7 @@ function listarReservas() {
 // ─────────────────────────────────────────────
 
 // Valida os campos básicos de uma nova reserva.
-// Não verifica conflito com outras reservas (ainda).
+// Conflito com outras reservas é checado em validarConflito.
 function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   if (!salaId) throw new ErroValidacao('Informe a sala.');
   if (!titulo || !titulo.trim()) throw new ErroValidacao('Informe o título da reunião.');
@@ -47,12 +47,25 @@ function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   }
 }
 
+// Recusa a reserva se a sala já está ocupada no horário.
+// Regra: ver docs/especificacao.md, Parte A — fim = início não conflita.
+function validarConflito({ sala, inicio, fim }, reservas) {
+  const ocupada = reservas
+    .filter((r) => r.salaId === sala.id && inicio < r.fim && fim > r.inicio)
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+  if (!ocupada) return;
+  throw new ErroConflito(
+    `A ${sala.nome} já está reservada das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário.`
+  );
+}
+
 // Cria uma reserva e devolve o registro salvo.
 function criarReserva(dados) {
   validarDadosBasicos(dados);
   const sala = buscarSala(dados.salaId); // lança 404 se a sala não existe
 
   const db = store.ler();
+  validarConflito({ sala, inicio: dados.inicio, fim: dados.fim }, db.reservas);
   const proximoId = db.reservas.reduce((max, r) => Math.max(max, r.id), 0) + 1;
 
   const reserva = {
