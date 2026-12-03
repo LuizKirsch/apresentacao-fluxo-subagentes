@@ -30,6 +30,12 @@ const INICIO_EXPEDIENTE = '08:00';
 const FIM_EXPEDIENTE = '18:00';
 const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
+// Confere se a data existe no calendário (2026-13-45 passa no formato, mas não existe).
+function dataExiste(data) {
+  const parsada = new Date(`${data}T00:00:00Z`);
+  return !Number.isNaN(parsada.getTime()) && parsada.toISOString().slice(0, 10) === data;
+}
+
 function dataDeHoje() {
   const agora = new Date();
   const mes = String(agora.getMonth() + 1).padStart(2, '0');
@@ -53,7 +59,7 @@ function calcularFaixasLivres(data, reservas) {
 // Devolve a agenda da sala no dia (sem data = hoje): reservas ordenadas e faixas livres.
 function listarAgendaDaSala(salaId, data) {
   const dia = data || dataDeHoje();
-  if (!FORMATO_DATA.test(dia)) throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+  if (!FORMATO_DATA.test(dia) || !dataExiste(dia)) throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
   const sala = buscarSala(salaId); // lança 404 se a sala não existe
   const reservas = listarReservas()
     .filter((r) => r.salaId === sala.id && r.inicio.slice(0, 10) === dia)

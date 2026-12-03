@@ -94,3 +94,9 @@ test('[Parte B] sala inexistente devolve 404', async () => {
 test('[Parte B] data em formato inválido devolve 400', async () => {
   assert.equal((await agendaDa(1, '?data=10/12/2026')).status, 400);
 });
+
+test('[Parte B] data inexistente no calendário devolve 400', async () => {
+  const resposta = await agendaDa(1, '?data=2026-13-45');
+  assert.equal(resposta.status, 400);
+  assert.match((await resposta.json()).erro, /AAAA-MM-DD/);
+});
