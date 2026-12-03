@@ -13,3 +13,4 @@ Observações (não bloqueiam, viram pendência no PR):
 1. 360px: a página ainda rola na horizontal (scrollWidth 607 com dados de teste; 422 já na main). Causa: `.grade-salas`/cards de sala, já existia antes.
 2. `?data=2026-13-45` devolve 200 com lista vazia (formato ok, data inexistente). Spec só exige formato.
 Problemas: nenhum.
+Reteste 1 (0578175): em 360px o scrollWidth da página caiu de 607 para 360 (sem rolagem horizontal da página, mesmo com título longo); só a tabela de reservas rola dentro do próprio contêiner, como a UX definiu. Print: depois/b5-360px-corrigido.png. Observação 1 resolvida.
