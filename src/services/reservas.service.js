@@ -25,6 +25,25 @@ function listarReservas() {
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
 
+// Lista as reservas de uma sala num dia ("AAAA-MM-DD"), ordenadas pelo início. Usada pela agenda e pelo conflito.
+// Basta olhar o dia do início porque toda reserva começa e termina no mesmo dia.
+function listarReservasDaSalaNoDia(salaId, data) {
+  return listarReservas().filter(
+    (reserva) => reserva.salaId === Number(salaId) && reserva.inicio.slice(0, 10) === data
+  );
+}
+
+// Entrega a agenda do dia de uma sala; lança 400 se a data for inválida e 404 se a sala não existir.
+// Regra: ver docs/especificacao.md, Parte B, critérios 7 e 8.
+function consultarAgendaDoDia(salaId, data) {
+  // Reaproveita o formato de data e hora completando um horário qualquer, para não duplicar regex.
+  if (!FORMATO_DATA_HORA.test(`${data}T00:00`)) {
+    throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+  }
+  buscarSala(salaId);
+  return listarReservasDaSalaNoDia(salaId, data);
+}
+
 // ─────────────────────────────────────────────
 // Criação e validações
 // ─────────────────────────────────────────────
@@ -69,4 +88,4 @@ function criarReserva(dados) {
   return reserva;
 }
 
-module.exports = { criarReserva, listarReservas };
+module.exports = { consultarAgendaDoDia, criarReserva, listarReservas, listarReservasDaSalaNoDia };
