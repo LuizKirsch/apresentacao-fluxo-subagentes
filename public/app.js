@@ -66,6 +66,12 @@ function renderizarReservas(reservas) {
     .join('');
 }
 
+// Recarrega a agenda da Parte B (public/agenda.js), se ela estiver na página.
+// Depois de um conflito, alguém pode ter acabado de reservar: a agenda precisa refletir isso.
+function recarregarAgenda() {
+  if (typeof carregarAgenda === 'function') carregarAgenda();
+}
+
 async function carregar() {
   salas = await api('/api/salas');
   renderizarSalas();
@@ -91,11 +97,14 @@ elForm.addEventListener('submit', async (evento) => {
     });
     elMensagem.textContent = 'Reserva criada!';
     elMensagem.className = 'ok';
+    recarregarAgenda();
     elForm.reset();
     renderizarReservas(await api('/api/reservas'));
   } catch (erro) {
     elMensagem.textContent = erro.message;
     elMensagem.className = 'erro';
+    // Em erro o formulário não é resetado: a pessoa só ajusta o horário (Parte A, critério 12).
+    recarregarAgenda();
   }
 });
 
