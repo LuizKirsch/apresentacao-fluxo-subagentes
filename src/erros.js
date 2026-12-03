@@ -16,4 +16,12 @@ class ErroNaoEncontrado extends Error {
   }
 }
 
-module.exports = { ErroNaoEncontrado, ErroValidacao };
+// Horário já ocupado: o pedido é válido, mas conflita com o estado atual.
+class ErroConflito extends Error {
+  constructor(mensagem) {
+    super(mensagem);
+    this.status = 409;
+  }
+}
+
+module.exports = { ErroConflito, ErroNaoEncontrado, ErroValidacao };
