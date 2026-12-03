@@ -94,4 +94,4 @@ td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
 .faixas .horario-ocupado { border-left: 3px solid var(--erro); padding-left: 0.5rem; }
 .faixas .horario-livre { border-left: 3px solid var(--ok); padding-left: 0.5rem; color: var(--ok); }
 #agenda .vazio { color: var(--suave); }
-#agenda .erro { color: var(--erro); }
+#mensagem-agenda.erro { color: var(--erro); }

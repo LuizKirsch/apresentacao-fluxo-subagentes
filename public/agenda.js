@@ -4,6 +4,7 @@
 
 const elDataAgenda = document.getElementById('data-agenda');
 const elAgenda = document.getElementById('agenda');
+const elMensagemAgenda = document.getElementById('mensagem-agenda');
 const elTituloAgenda = document.getElementById('titulo-agenda');
 
 function hojeLocal() {
@@ -17,25 +18,30 @@ function faixa(item) {
   return `${item.inicio.slice(11)}–${item.fim.slice(11)}`;
 }
 
+function linhaDaFaixa(item, ocupada) {
+  if (!ocupada) return `<li class="horario-livre">Livre ${faixa(item)}</li>`;
+  return `<li class="horario-ocupado">Ocupado ${faixa(item)} · ${escapar(item.titulo)} · ${escapar(item.responsavel)}</li>`;
+}
+
+// Mistura ocupados e livres em ordem cronológica.
 function cartaoDaSala(sala, agenda) {
-  const ocupados = agenda.reservas.length
-    ? agenda.reservas
-        .map(
-          (r) => `<li class="horario-ocupado">Ocupado ${faixa(r)} · ${escapar(r.titulo)} · ${escapar(r.responsavel)}</li>`
-        )
+  const linhas = agenda.reservas.length
+    ? [
+        ...agenda.reservas.map((r) => ({ item: r, ocupada: true })),
+        ...agenda.livres.map((l) => ({ item: l, ocupada: false }))
+      ]
+        .sort((a, b) => a.item.inicio.localeCompare(b.item.inicio))
+        .map(({ item, ocupada }) => linhaDaFaixa(item, ocupada))
         .join('')
     : '<li class="horario-livre">Livre o dia todo.</li>';
-  const livres = agenda.reservas.length
-    ? agenda.livres.map((l) => `<li class="horario-livre">Livre ${faixa(l)}</li>`).join('')
-    : '';
-  return `<article class="sala"><h3>${escapar(sala.nome)}</h3>
-    <ul class="faixas">${ocupados}${livres}</ul></article>`;
+  return `<article class="sala"><h3>${escapar(sala.nome)}</h3><ul class="faixas">${linhas}</ul></article>`;
 }
 
 async function carregarAgenda() {
   const data = elDataAgenda.value || hojeLocal();
   elDataAgenda.value = data;
   elTituloAgenda.textContent = `Agenda de ${data.split('-').reverse().join('/')}`;
+  elMensagemAgenda.textContent = '';
   elAgenda.innerHTML = '<p class="vazio">Carregando agenda...</p>';
   try {
     const salasLista = (await api('/api/salas')).sort((a, b) => a.nome.localeCompare(b.nome));
@@ -44,7 +50,8 @@ async function carregarAgenda() {
     );
     elAgenda.innerHTML = salasLista.map((s, i) => cartaoDaSala(s, agendas[i])).join('');
   } catch (erro) {
-    elAgenda.innerHTML = '<p class="erro">Não foi possível carregar a agenda. Tente de novo em instantes.</p>';
+    elAgenda.innerHTML = '';
+    elMensagemAgenda.textContent = 'Não foi possível carregar a agenda. Tente de novo em instantes.';
   }
 }
 
