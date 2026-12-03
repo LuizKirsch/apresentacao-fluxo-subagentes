@@ -46,7 +46,7 @@ section h2 { margin-top: 0; font-size: 1.1rem; }
 
 .grade-salas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
   gap: 0.75rem;
 }
 .sala {
@@ -94,3 +94,5 @@ td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
 .tabela-rolavel { overflow-x: auto; }
 @media (max-width: 480px) { .linha { grid-template-columns: 1fr; } }
 #agenda-status.erro { color: var(--erro); }
+
+main > section { min-width: 0; }
