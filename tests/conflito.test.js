@@ -42,7 +42,7 @@ test('[Parte A, critério 1] dado sala ocupada 09:00-10:00 quando reservo 09:30-
   assert.equal(resposta.status, 409);
   assert.equal(
     (await resposta.json()).erro,
-    'A Sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário.'
+    'A sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário ou outra sala.'
   );
 });
 

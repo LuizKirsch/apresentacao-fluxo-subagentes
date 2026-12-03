@@ -91,7 +91,7 @@ function validarConflito({ sala, inicio, fim }, reservas) {
     .sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
   if (!ocupada) return;
   throw new ErroConflito(
-    `A ${sala.nome} já está reservada das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário.`
+    `A sala ${sala.nome.replace(/^Sala /, '')} já está reservada das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário ou outra sala.`
   );
 }
 
